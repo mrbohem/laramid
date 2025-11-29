@@ -53,7 +53,8 @@ class MedicineListScreen extends StatelessWidget {
 
           // Active Filters Chips
           Obx(() {
-            final hasFilters = controller.selectedCategory.value != null ||
+            final hasFilters =
+                controller.selectedCategory.value != null ||
                 controller.selectedManufacturer.value != null;
 
             if (!hasFilters) return const SizedBox.shrink();
@@ -159,42 +160,63 @@ class MedicineListScreen extends StatelessWidget {
         title: const Text('Filter Medicines'),
         content: SizedBox(
           width: double.maxFinite,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Category', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Obx(() => Wrap(
-                spacing: 8,
-                children: controller.categories.map((category) {
-                  final isSelected = controller.selectedCategory.value == category;
-                  return FilterChip(
-                    label: Text(category),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      controller.filterByCategory(selected ? category : null);
-                    },
-                  );
-                }).toList(),
-              )),
-              const SizedBox(height: 16),
-              const Text('Manufacturer', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Obx(() => Wrap(
-                spacing: 8,
-                children: controller.manufacturers.map((manufacturer) {
-                  final isSelected = controller.selectedManufacturer.value == manufacturer;
-                  return FilterChip(
-                    label: Text(manufacturer),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      controller.filterByManufacturer(selected ? manufacturer : null);
-                    },
-                  );
-                }).toList(),
-              )),
-            ],
+          height: MediaQuery.of(context).size.height * 0.6,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Category',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Obx(
+                  () => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: controller.categories.map((category) {
+                      final isSelected =
+                          controller.selectedCategory.value == category;
+                      return FilterChip(
+                        label: Text(category),
+                        selected: isSelected,
+                        onSelected: (selected) {
+                          controller.filterByCategory(
+                            selected ? category : null,
+                          );
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Manufacturer',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Obx(
+                  () => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: controller.manufacturers.map((manufacturer) {
+                      final isSelected =
+                          controller.selectedManufacturer.value == manufacturer;
+                      return FilterChip(
+                        label: Text(manufacturer),
+                        selected: isSelected,
+                        onSelected: (selected) {
+                          controller.filterByManufacturer(
+                            selected ? manufacturer : null,
+                          );
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -219,11 +241,7 @@ class MedicineCard extends StatefulWidget {
   final Medicine medicine;
   final VoidCallback onTap;
 
-  const MedicineCard({
-    super.key,
-    required this.medicine,
-    required this.onTap,
-  });
+  const MedicineCard({super.key, required this.medicine, required this.onTap});
 
   @override
   State<MedicineCard> createState() => _MedicineCardState();
@@ -256,38 +274,50 @@ class _MedicineCardState extends State<MedicineCard> {
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (widget.medicine.genericName != null)
-                    Text(widget.medicine.genericName!),
+                    Text(
+                      widget.medicine.genericName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       if (widget.medicine.category != null) ...[
-                        Chip(
-                          label: Text(
-                            widget.medicine.category!,
-                            style: const TextStyle(fontSize: 11),
+                        Flexible(
+                          child: Chip(
+                            label: Text(
+                              widget.medicine.category!,
+                              style: const TextStyle(fontSize: 11),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            padding: EdgeInsets.zero,
+                            visualDensity: VisualDensity.compact,
                           ),
-                          padding: EdgeInsets.zero,
-                          visualDensity: VisualDensity.compact,
                         ),
                         const SizedBox(width: 8),
                       ],
-                      Text(
-                        '${widget.medicine.variants.length} variant(s)',
-                        style: theme.textTheme.bodySmall,
+                      Flexible(
+                        child: Text(
+                          '${widget.medicine.variants.length} variant(s)',
+                          style: theme.textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
                 ],
               ),
               trailing: IconButton(
-                icon: Icon(
-                  _isExpanded ? Icons.expand_less : Icons.expand_more,
-                ),
+                icon: Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
                 onPressed: () {
                   setState(() {
                     _isExpanded = !_isExpanded;
@@ -300,7 +330,9 @@ class _MedicineCardState extends State<MedicineCard> {
             if (_isExpanded && widget.medicine.variants.isNotEmpty)
               Container(
                 padding: const EdgeInsets.all(16),
-                color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                color: theme.colorScheme.surfaceContainerHighest.withOpacity(
+                  0.3,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
