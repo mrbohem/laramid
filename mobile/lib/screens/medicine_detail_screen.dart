@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../models/medicine.dart';
+import 'edit_medicine_screen.dart';
 
 class MedicineDetailScreen extends StatelessWidget {
   final Medicine medicine;
 
-  const MedicineDetailScreen({
-    super.key,
-    required this.medicine,
-  });
+  const MedicineDetailScreen({super.key, required this.medicine});
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +21,7 @@ class MedicineDetailScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: () {
-              // TODO: Navigate to edit screen
-              Get.snackbar('Info', 'Edit functionality coming soon');
+              Get.to(() => EditMedicineScreen(medicine: medicine));
             },
           ),
         ],
@@ -217,7 +214,9 @@ class MedicineDetailScreen extends StatelessWidget {
                                 margin: const EdgeInsets.only(bottom: 8),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.surfaceContainerHighest
+                                  color: theme
+                                      .colorScheme
+                                      .surfaceContainerHighest
                                       .withOpacity(0.5),
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
@@ -244,8 +243,9 @@ class MedicineDetailScreen extends StatelessWidget {
                                           ),
                                           decoration: BoxDecoration(
                                             color: expiryColor,
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                           ),
                                           child: Text(
                                             _getExpiryLabel(batch.expiryStatus),
@@ -278,8 +278,8 @@ class MedicineDetailScreen extends StatelessWidget {
                                         '${batch.daysUntilExpiry} days until expiry',
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
-                                          color: theme.colorScheme.outline,
-                                        ),
+                                              color: theme.colorScheme.outline,
+                                            ),
                                       ),
                                   ],
                                 ),
@@ -376,11 +376,7 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: theme.colorScheme.primary,
-          ),
+          Icon(icon, size: 20, color: theme.colorScheme.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -394,10 +390,7 @@ class _InfoRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: theme.textTheme.bodyMedium,
-                ),
+                Text(value, style: theme.textTheme.bodyMedium),
               ],
             ),
           ),

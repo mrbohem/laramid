@@ -4,6 +4,7 @@ import '../controllers/medicine_controller.dart';
 import '../models/medicine.dart';
 import 'add_medicine_screen.dart';
 import 'medicine_detail_screen.dart';
+import 'edit_medicine_screen.dart';
 
 class MedicineListScreen extends StatelessWidget {
   const MedicineListScreen({super.key});
@@ -316,13 +317,30 @@ class _MedicineCardState extends State<MedicineCard> {
                   ),
                 ],
               ),
-              trailing: IconButton(
-                icon: Icon(_isExpanded ? Icons.expand_less : Icons.expand_more),
-                onPressed: () {
-                  setState(() {
-                    _isExpanded = !_isExpanded;
-                  });
-                },
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    onPressed: () {
+                      Get.to(
+                        () => EditMedicineScreen(medicine: widget.medicine),
+                      );
+                    },
+                    tooltip: 'Edit',
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      _isExpanded ? Icons.expand_less : Icons.expand_more,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isExpanded = !_isExpanded;
+                      });
+                    },
+                    tooltip: _isExpanded ? 'Collapse' : 'Expand',
+                  ),
+                ],
               ),
             ),
 
