@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../models/medicine.dart';
 import 'edit_medicine_screen.dart';
+import 'manage_batches_screen.dart';
 
 class MedicineDetailScreen extends StatelessWidget {
   final Medicine medicine;
@@ -196,11 +197,28 @@ class MedicineDetailScreen extends StatelessWidget {
                           if (variant.batches.isNotEmpty) ...[
                             const Divider(),
                             const SizedBox(height: 16),
-                            Text(
-                              'Inventory Batches',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Inventory Batches',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () {
+                                    Get.to(
+                                      () => ManageBatchesScreen(
+                                        variant: variant,
+                                        medicineName: medicine.name,
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(Icons.add, size: 18),
+                                  label: const Text('Add Batch'),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 12),
                             ...variant.batches.map((batch) {
@@ -285,16 +303,36 @@ class MedicineDetailScreen extends StatelessWidget {
                                 ),
                               );
                             }),
-                          ] else
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(
-                                'No batches available',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.outline,
-                                ),
+                          ] else ...[
+                            const Divider(),
+                            const SizedBox(height: 16),
+                            Center(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'No batches available',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.outline,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  FilledButton.icon(
+                                    onPressed: () {
+                                      Get.to(
+                                        () => ManageBatchesScreen(
+                                          variant: variant,
+                                          medicineName: medicine.name,
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.add),
+                                    label: const Text('Add First Batch'),
+                                  ),
+                                ],
                               ),
                             ),
+                            const SizedBox(height: 8),
+                          ],
                         ],
                       ),
                     ),
