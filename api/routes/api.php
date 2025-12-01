@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\MedicineController;
 use App\Http\Controllers\Api\BatchController;
+use App\Http\Controllers\Api\VariantController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -18,6 +19,12 @@ Route::prefix('medicines')->group(function () {
     Route::get('/{id}', [MedicineController::class, 'show']);
     Route::put('/{id}', [MedicineController::class, 'update']);
     Route::delete('/{id}', [MedicineController::class, 'destroy']);
+});
+
+// Variant Management Routes
+Route::prefix('variants')->group(function () {
+    Route::put('/{id}', [VariantController::class, 'update']);
+    Route::delete('/{id}', [VariantController::class, 'destroy']);
 });
 
 // Batch Management Routes

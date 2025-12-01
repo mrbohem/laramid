@@ -2,13 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../models/medicine.dart';
+import '../controllers/medicine_controller.dart';
 import 'edit_medicine_screen.dart';
 import 'manage_batches_screen.dart';
+import 'edit_variant_screen.dart';
 
-class MedicineDetailScreen extends StatelessWidget {
+class MedicineDetailScreen extends StatefulWidget {
   final Medicine medicine;
 
   const MedicineDetailScreen({super.key, required this.medicine});
+
+  @override
+  State<MedicineDetailScreen> createState() => _MedicineDetailScreenState();
+}
+
+class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
+  final controller = Get.find<MedicineController>();
+
+  void _refreshMedicine() {
+    controller.refresh();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,13 +29,17 @@ class MedicineDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(medicine.name),
+        title: Text(widget.medicine.name),
         elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: () {
-              Get.to(() => EditMedicineScreen(medicine: medicine));
+              Get.to(() => EditMedicineScreen(medicine: widget.medicine))?.then(
+                (_) {
+                  _refreshMedicine();
+                },
+              );
             },
           ),
         ],
@@ -54,14 +71,14 @@ class MedicineDetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              medicine.name,
+                              widget.medicine.name,
                               style: theme.textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            if (medicine.genericName != null)
+                            if (widget.medicine.genericName != null)
                               Text(
-                                medicine.genericName!,
+                                widget.medicine.genericName!,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   color: theme.colorScheme.outline,
                                 ),
@@ -75,24 +92,24 @@ class MedicineDetailScreen extends StatelessWidget {
                   const Divider(),
                   const SizedBox(height: 16),
 
-                  if (medicine.manufacturer != null)
+                  if (widget.medicine.manufacturer != null)
                     _InfoRow(
                       icon: Icons.factory,
                       label: 'Manufacturer',
-                      value: medicine.manufacturer!,
+                      value: widget.medicine.manufacturer!,
                     ),
-                  if (medicine.category != null)
+                  if (widget.medicine.category != null)
                     _InfoRow(
                       icon: Icons.category,
                       label: 'Category',
-                      value: medicine.category!,
+                      value: widget.medicine.category!,
                     ),
-                  if (medicine.description != null) ...[
+                  if (widget.medicine.description != null) ...[
                     const SizedBox(height: 8),
                     _InfoRow(
                       icon: Icons.description,
                       label: 'Description',
-                      value: medicine.description!,
+                      value: widget.medicine.description!,
                     ),
                   ],
                 ],
@@ -110,7 +127,7 @@ class MedicineDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
 
-          if (medicine.variants.isEmpty)
+          if (widget.medicine.variants.isEmpty)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(32),
@@ -125,7 +142,7 @@ class MedicineDetailScreen extends StatelessWidget {
               ),
             )
           else
-            ...medicine.variants.map((variant) {
+            ...widget.medicine.variants.map((variant) {
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),
                 child: ExpansionTile(
@@ -193,6 +210,26 @@ class MedicineDetailScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 16),
 
+                          // Edit Variant Button
+                          Center(
+                            child: OutlinedButton.icon(
+                              onPressed: () {
+                                Get.to(
+                                  () => EditVariantScreen(
+                                    variant: variant,
+                                    medicineName: widget.medicine.name,
+                                    onUpdated: _refreshMedicine,
+                                  ),
+                                )?.then((_) {
+                                  _refreshMedicine();
+                                });
+                              },
+                              icon: const Icon(Icons.edit, size: 18),
+                              label: const Text('Edit Variant Details'),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
                           // Batches Section
                           if (variant.batches.isNotEmpty) ...[
                             const Divider(),
@@ -211,7 +248,7 @@ class MedicineDetailScreen extends StatelessWidget {
                                     Get.to(
                                       () => ManageBatchesScreen(
                                         variant: variant,
-                                        medicineName: medicine.name,
+                                        medicineName: widget.medicine.name,
                                       ),
                                     );
                                   },
@@ -321,7 +358,7 @@ class MedicineDetailScreen extends StatelessWidget {
                                       Get.to(
                                         () => ManageBatchesScreen(
                                           variant: variant,
-                                          medicineName: medicine.name,
+                                          medicineName: widget.medicine.name,
                                         ),
                                       );
                                     },

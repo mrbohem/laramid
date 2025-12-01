@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/medicine.dart';
 import '../models/batch.dart';
+import '../models/variant.dart';
 
 class ApiService {
   // TODO: Update this with your actual API URL
@@ -217,6 +218,46 @@ class ApiService {
       }
     } catch (e) {
       throw Exception('Error fetching expiring batches: $e');
+    }
+  }
+
+  // Update variant
+  Future<Variant> updateVariant(
+    int id,
+    Map<String, dynamic> variantData,
+  ) async {
+    try {
+      final response = await http.put(
+        Uri.parse('$baseUrl/variants/$id'),
+        headers: _headers,
+        body: json.encode(variantData),
+      );
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        return Variant.fromJson(jsonData['data']);
+      } else {
+        final errorData = json.decode(response.body);
+        throw Exception(errorData['message'] ?? 'Failed to update variant');
+      }
+    } catch (e) {
+      throw Exception('Error updating variant: $e');
+    }
+  }
+
+  // Delete variant
+  Future<void> deleteVariant(int id) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/variants/$id'),
+        headers: _headers,
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to delete variant: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error deleting variant: $e');
     }
   }
 }
